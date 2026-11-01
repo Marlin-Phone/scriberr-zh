@@ -1,4 +1,5 @@
 import { refreshToken } from '@/lib/authHelpers';
+import { withBasePath } from '@/lib/basePath';
 import { useRef, useState, useEffect, forwardRef, useImperativeHandle, useCallback } from "react";
 import { Play, Pause, AlertCircle } from "lucide-react";
 import { AudioVisualizer } from "./AudioVisualizer";
@@ -64,7 +65,7 @@ export const EmberPlayer = forwardRef<EmberPlayerRef, EmberPlayerProps>(
 
         let streamUrl = src;
         if (!streamUrl && audioId) {
-            streamUrl = `/api/v1/transcription/${audioId}/audio`;
+            streamUrl = withBasePath(`/api/v1/transcription/${audioId}/audio`);
         }
 
         // --- 3. Audio Handlers ---
