@@ -31,6 +31,8 @@
 | WhisperX `initial_prompt` | 未合并（[#509](https://github.com/rishikanthc/Scriberr/pull/509)） | ✅ 已合入 |
 | Parakeet/Canary 的 `HF_TOKEN` | 未合并（[#510](https://github.com/rishikanthc/Scriberr/pull/510)） | ✅ 已合入 |
 | 转写默认视图 | 词流视图（不显示说话人） | **默认时间轴视图**（时间戳 + SPEAKER_xx），并记住上次选择 |
+| 界面语言 | 仅英文 | **中文（默认）+ 英文**，右上角地球图标切换 |
+| 品牌标识 | 上游 logo | 自有文字标，不使用上游 logo / 域名 |
 | 说话人逐轮切分 | 无 | 🚧 `tools/speakerize.py`（在路线图上） |
 | 中文摘要模板 | 无 | 🚧 路线图 |
 | 中文 ASR 后端 | whisper only | 🚧 路线图 |

@@ -2,7 +2,7 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [未发布]
+## [1.4.0] - 2026-12-05
 
 ### 新增
 - 中文 i18n：`src/lib/i18n.tsx` 提供 `I18nProvider` / `useT()` / 字典，默认 `zh-CN`，可切换 `en`，选择存 `localStorage`（`scriberr-zh.locale`）
