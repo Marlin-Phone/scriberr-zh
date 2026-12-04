@@ -1,0 +1,66 @@
+name: 🐛 Bug 报告
+description: 报告一个可以复现的问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。**贴日志前请先脱敏**：用户名、IP、文件名里的手机号、录音内容。
+        如果是上游也存在的通用问题，请同时告知，我们可能优先推动上游修复。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象
+      description: 发生了什么？期望是什么？
+      placeholder: 打开某条录音时音频区显示 "Unable to load audio stream."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 http://localhost:8340
+        2. 点击任意已完成转写
+        3. 播放 → 红色错误条
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 镜像 tag / commit / release
+      placeholder: ghcr.io/marlin-phone/scriberr-zh:v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: 部署方式
+      options:
+        - Docker Compose
+        - Docker（手工 docker run）
+        - 源码构建
+        - 其它
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: Debian 12 / x86_64 / 无 GPU / 16G 内存
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: docker logs 或浏览器 Console（务必脱敏）
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我已经搜索过 issue，没有重复
+          required: true
+        - label: 日志已脱敏（无真实录音、身份证号、手机号、Token）
+          required: true

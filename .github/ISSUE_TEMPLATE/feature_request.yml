@@ -1,0 +1,43 @@
+name: 💡 功能建议
+description: 提出一个改进想法
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先看 [ROADMAP.md](../../ROADMAP.md)，确认不是已经在计划里的条目。
+        与中文/本地化相关的建议最受欢迎。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到的问题
+      description: 不要直接写解决方案，先写场景
+      placeholder: 我有 700 条通话录音，逐条点 Generate Summary 太慢了
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望的形态
+      placeholder: 转写完成后自动按模板生成摘要
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options:
+        - 中文 ASR / 识别质量
+        - 说话人分离
+        - 摘要 / LLM
+        - 前端交互
+        - 部署 / 运维
+        - 文档 / 翻译
+        - 其它
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: 参与意愿
+      options:
+        - label: 我愿意提 PR 实现这个功能
+        - label: 我可以提供测试音频 / 复现环境

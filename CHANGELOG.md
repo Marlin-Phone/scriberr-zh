@@ -1,0 +1,29 @@
+# 变更日志
+
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [0.1.0] - 2026-12-05
+
+首个版本：基于 Scriberr `a353078`（上游 main，2026-09-20）。
+
+### 新增
+- 转写详情页**默认使用时间轴视图**（时间戳 + SPEAKER_xx），并在 localStorage 记住用户上次选择
+- 中文快速开始文档 `docs/zh/QUICKSTART.md`
+- 说话人分离说明文档 `docs/zh/SPEAKERS.md`
+- `tools/speakerize.py`：把已有转写按词级说话人重新切段（可选后处理）
+- 项目骨架：`CONTRIBUTING.md`、`ROADMAP.md`、`CODE_OF_CONDUCT.md`、issue/PR 模板、GitHub Actions CI
+
+### 合入的上游社区 PR
+- #500 上传进度 / 上传大小与速度 / 弹窗打开时忽略窗口拖拽（作者 [@Medallyon](https://github.com/Medallyon)）
+- #501 音频流 401：刷新 auth cookie 后重试；注册时补发 access token cookie（作者 @Medallyon）
+- #502 通过 `BASE_PATH` 支持子路径部署（作者 @Medallyon）
+- #503 取消转写任务时杀掉整个进程组（作者 @Medallyon）
+- #509 WhisperX 把 `initial_prompt` 传给转写命令（作者 [@jayhemnani9910](https://github.com/jayhemnani9910)）
+- #510 Parakeet/Canary 的 pyannote 分离支持 `HF_TOKEN`（作者 @jayhemnani9910）
+
+### 变更
+- 品牌标识：页面标题、启动日志改为 `scriberr-zh`；compose 默认镜像改为 `ghcr.io/marlin-phone/scriberr-zh`
+- 原 README 移至 `docs/upstream-readme.md` 作为历史参考
+
+### 注意
+- 本版本**不包含**数据库结构变更，可直接用旧数据卷升级

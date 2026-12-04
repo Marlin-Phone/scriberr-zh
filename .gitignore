@@ -71,3 +71,8 @@ tmp/
 # *.png
 dhl.txt
 __pycache__/
+
+# 测试产生的 SQLite 临时文件
+*.db-shm
+*.db-wal
+*.db-journal
