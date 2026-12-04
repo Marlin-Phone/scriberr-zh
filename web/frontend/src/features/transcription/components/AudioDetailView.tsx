@@ -44,12 +44,26 @@ export const AudioDetailView = function AudioDetailView({ audioId: propAudioId }
     const [newTitle, setNewTitle] = useState("");
 
     // Lifted Transcript State
-    const [transcriptMode, setTranscriptMode] = useState<"compact" | "expanded">("compact");
+    const [transcriptMode, setTranscriptMode] = useState<"compact" | "expanded">(() => {
+        // 中文增强：默认展示时间轴视图（带时间戳与说话人），并记住上次选择
+        try {
+            const saved = window.localStorage.getItem("scriberr-zh.transcriptMode");
+            if (saved === "compact" || saved === "expanded") return saved;
+        } catch { /* localStorage 不可用时静默忽略 */ }
+        return "expanded";
+    });
     const [autoScrollEnabled, setAutoScrollEnabled] = useState(true);
     const [notesOpen, setNotesOpen] = useState(false);
     const [speakerRenameOpen, setSpeakerRenameOpen] = useState(false);
     const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
     const [downloadFormat, setDownloadFormat] = useState<'txt' | 'json'>('txt');
+
+    // 记住转写视图偏好
+    useEffect(() => {
+        try {
+            window.localStorage.setItem("scriberr-zh.transcriptMode", transcriptMode);
+        } catch { /* 忽略 */ }
+    }, [transcriptMode]);
 
     // Dialog States
     const [executionDialogOpen, setExecutionDialogOpen] = useState(false);
