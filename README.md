@@ -37,6 +37,14 @@
 | 中文摘要模板 | 无 | 🚧 路线图 |
 | 中文 ASR 后端 | whisper only | 🚧 路线图 |
 
+## 界面
+
+| 登录 | 列表 | 详情（默认时间轴视图） |
+|---|---|---|
+| ![](docs/screenshots/login-zh.png) | ![](docs/screenshots/dashboard-zh.png) | ![](docs/screenshots/detail-zh.png) |
+
+右上角地球图标切换 中文 / English。
+
 ## 快速开始（Docker Compose）
 
 ```yaml
