@@ -1,0 +1,22 @@
+scriberr-zh
+===========
+
+scriberr-zh 是 Scriberr 的衍生作品（downstream derivative）。
+
+上游项目：Scriberr — https://github.com/rishikanthc/Scriberr
+上游版权：Copyright (c) 2025 Scriberr
+上游许可：MIT License（全文见本仓库 LICENSE 文件）
+
+本仓库的修改与新增部分：
+Copyright (c) 2026 Marlin-Phone and contributors
+同样以 MIT License 发布。
+
+本仓库包含来自上游未合并 Pull Request 的代码，其原作者如下：
+  - Medallyon            PR #500 #501 #502 #503
+  - Jay Hemnani (#509 #510)
+
+说明：
+  1. 本项目与上游作者无隶属关系，未获其背书；"Scriberr" 为其项目名称，
+     本项目命名为 "scriberr-zh" 仅用于指明衍生来源，不主张任何商标权利。
+  2. 本项目未使用上游的 logo、域名或sponsor 链接。
+  3. 如上游作者要求，我们愿意调整命名或以任何方式配合。

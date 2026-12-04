@@ -1,6 +1,6 @@
 services:
   scriberr:
-    image: ghcr.io/rishikanthc/scriberr:latest
+    image: ghcr.io/marlin-phone/scriberr-zh:latest
     ports:
       - "8080:8080"
     volumes:
