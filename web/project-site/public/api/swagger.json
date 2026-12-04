@@ -2475,10 +2475,16 @@
                     },
                     {
                         "type": "file",
-                        "description": "Audio track files",
+                        "description": "Audio track files (one per speaker)",
                         "name": "files",
                         "in": "formData",
                         "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Optional Audacity .aup project for track offsets/gain",
+                        "name": "aup",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
