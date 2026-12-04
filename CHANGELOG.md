@@ -2,9 +2,9 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [0.1.0] - 2026-12-05
+## [1.3.0] - 2026-12-05
 
-首个版本：基于 Scriberr `a353078`（上游 main，2026-09-20）。
+本仓库首个版本：基于 Scriberr `a353078`（上游 main，2026-09-20），版本号接在上游 v1.2.0 之后。
 
 ### 新增
 - 转写详情页**默认使用时间轴视图**（时间戳 + SPEAKER_xx），并在 localStorage 记住用户上次选择

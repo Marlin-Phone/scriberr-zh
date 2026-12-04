@@ -45,7 +45,7 @@ python /app/speakerize.py --revert --job <job_id>
 - 带分离比纯转写慢一个数量级（99 秒录音约 10-16 分钟）
 - 分出来只有 `SPEAKER_00/01`，**不会认人**；姓名称呼在界面 `Rename Speakers` 里手动绑（存 `speaker_mappings` 表）
 
-## 下一步（v0.2.0）
+## 下一步（v1.4.0）
 
 把这段逻辑接进转写完成后的后处理，做成开关：
 
