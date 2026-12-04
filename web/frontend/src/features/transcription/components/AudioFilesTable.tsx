@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, memo, useRef } from "react";
+import { useT } from "@/lib/i18n";
 import { useInView } from "react-intersection-observer";
 import {
 	Loader2,
@@ -59,6 +60,7 @@ interface AudioFilesTableProps {
 export const AudioFilesTable = memo(function AudioFilesTable({
 	onTranscribe,
 }: AudioFilesTableProps) {
+	const { t, locale } = useT();
 	const navigate = useNavigate();
 	const { getAuthHeaders } = useAuth();
 	const { shouldShowHint, markHintShown } = useSwipeHint();
@@ -598,7 +600,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 							<span className="text-xs font-medium tabular-nums">{percentage}%</span>
 						</div>
 					</TooltipTrigger>
-					<TooltipContent>Processing Multi-Track</TooltipContent>
+					<TooltipContent>{t("dashboard.tipMultiTrackProcessing")}</TooltipContent>
 				</Tooltip>
 			);
 		}
@@ -612,7 +614,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 								<Check className="h-5 w-5" strokeWidth={2.5} />
 							</div>
 						</TooltipTrigger>
-						<TooltipContent>Completed</TooltipContent>
+						<TooltipContent>{t("dashboard.tipCompleted")}</TooltipContent>
 					</Tooltip>
 				);
 			case "processing":
@@ -623,7 +625,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 								<Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.5} />
 							</div>
 						</TooltipTrigger>
-						<TooltipContent>Processing</TooltipContent>
+						<TooltipContent>{t("dashboard.tipProcessing")}</TooltipContent>
 					</Tooltip>
 				);
 			case "failed":
@@ -634,7 +636,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 								<AlertCircle className="h-5 w-5" strokeWidth={2.5} />
 							</div>
 						</TooltipTrigger>
-						<TooltipContent>Failed</TooltipContent>
+						<TooltipContent>{t("dashboard.tipFailed")}</TooltipContent>
 					</Tooltip>
 				);
 			case "pending": {
@@ -660,7 +662,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 								<Clock className="h-4 w-4" />
 							</div>
 						</TooltipTrigger>
-						<TooltipContent>Uploaded (Ready to Transcribe)</TooltipContent>
+						<TooltipContent>{t("dashboard.tipUploaded")}</TooltipContent>
 					</Tooltip>
 				);
 			default:
@@ -671,21 +673,21 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 								<Clock className="h-4 w-4" />
 							</div>
 						</TooltipTrigger>
-						<TooltipContent>Unknown Status</TooltipContent>
+						<TooltipContent>{t("dashboard.tipUnknown")}</TooltipContent>
 					</Tooltip>
 				);
 		}
-	}, [trackProgress, queuePositions]);
+	}, [trackProgress, queuePositions, t]);
 
 	// formatDuration removed as requested
 
 	const formatDate = useCallback((dateString: string) => {
-		return new Date(dateString).toLocaleDateString("en-US", {
+		return new Date(dateString).toLocaleDateString(locale, {
 			year: "numeric",
 			month: "short",
 			day: "numeric",
 		});
-	}, []);
+	}, [locale]);
 
 
 
@@ -706,7 +708,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 			{/* Toolbar */}
 			<div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
 				<DebouncedSearchInput
-					placeholder="Search recordings..."
+					placeholder={t("dashboard.searchRecordings")}
 					value={globalFilter ?? ""}
 					onChange={(value) => setGlobalFilter(String(value))}
 					className="w-full sm:w-80 shadow-sm border-transparent focus:border-[var(--brand-solid)] bg-white dark:bg-zinc-900"
@@ -725,9 +727,9 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 						<div className="p-4 bg-[var(--bg-main)] rounded-full mb-4">
 							<Music className="h-8 w-8 text-[var(--text-tertiary)]" />
 						</div>
-						<h3 className="text-lg font-medium text-[var(--text-primary)]">No recordings found</h3>
+						<h3 className="text-lg font-medium text-[var(--text-primary)]">{t("dashboard.emptyTitle")}</h3>
 						<p className="text-[var(--text-secondary)] max-w-sm mt-2">
-							Upload an audio file or start a recording to get started.
+							{t("dashboard.emptyDesc")}
 						</p>
 					</div>
 				) : (
@@ -797,7 +799,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 																<Wand2 className="h-5 w-5" strokeWidth={2} />
 															</Button>
 														</TooltipTrigger>
-														<TooltipContent>Transcribe</TooltipContent>
+														<TooltipContent>{t("dashboard.tipTranscribe")}</TooltipContent>
 													</Tooltip>
 
 													<Tooltip>
@@ -811,7 +813,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 																<WandAdvancedIcon className="h-5 w-5" strokeWidth={2} />
 															</Button>
 														</TooltipTrigger>
-														<TooltipContent>Transcribe (Advanced)</TooltipContent>
+														<TooltipContent>{t("dashboard.tipTranscribeAdvanced")}</TooltipContent>
 													</Tooltip>
 												</>
 											)}
@@ -828,7 +830,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 															<StopCircle className="h-5 w-5" strokeWidth={2} />
 														</Button>
 													</TooltipTrigger>
-													<TooltipContent>Stop Transcription</TooltipContent>
+													<TooltipContent>{t("dashboard.tipStop")}</TooltipContent>
 												</Tooltip>
 											) : (
 												<Tooltip>
@@ -842,7 +844,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 															<Trash2 className="h-5 w-5" strokeWidth={2} />
 														</Button>
 													</TooltipTrigger>
-													<TooltipContent>Delete</TooltipContent>
+													<TooltipContent>{t("dashboard.tipDelete")}</TooltipContent>
 												</Tooltip>
 											)}
 										</div>
@@ -867,7 +869,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 							<span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--brand-solid)] text-[10px] font-bold text-white shadow-sm">
 								{selectedCount}
 							</span>
-							<span className="text-sm font-medium text-[var(--text-primary)]">Selected</span>
+							<span className="text-sm font-medium text-[var(--text-primary)]">{t("dashboard.selected", { count: selectedCount })}</span>
 						</div>
 
 						<div className="h-4 w-px bg-[var(--border-subtle)] mx-1" />
@@ -885,7 +887,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 									<Wand2 className="h-4 w-4" />
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>Transcribe Selected</TooltipContent>
+							<TooltipContent>{t("dashboard.tipTranscribeSelected")}</TooltipContent>
 						</Tooltip>
 
 						{/* Bulk Advanced Transcribe */}
@@ -901,7 +903,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 									<WandAdvancedIcon className="h-4 w-4" />
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>Transcribe (Advanced)</TooltipContent>
+							<TooltipContent>{t("dashboard.tipTranscribeAdvanced")}</TooltipContent>
 						</Tooltip>
 
 						<div className="h-4 w-px bg-[var(--border-subtle)] mx-1" />
@@ -919,7 +921,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 									<Trash2 className="h-4 w-4" />
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>Delete Selected</TooltipContent>
+							<TooltipContent>{t("dashboard.tipDeleteSelected")}</TooltipContent>
 						</Tooltip>
 
 						<div className="h-4 w-px bg-[var(--border-subtle)] mx-1" />
@@ -936,7 +938,7 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 									<X className="h-4 w-4" />
 								</Button>
 							</TooltipTrigger>
-							<TooltipContent>Clear Selection</TooltipContent>
+							<TooltipContent>{t("dashboard.tipClearSelection")}</TooltipContent>
 						</Tooltip>
 					</div>
 				</div>
@@ -971,14 +973,14 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 			<AlertDialog open={bulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Are you sure?</AlertDialogTitle>
+						<AlertDialogTitle>{t("dashboard.confirmTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
 							This will permanently delete {Object.keys(rowSelection).length} selected recordings.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction onClick={handleBulkDelete} className="bg-red-600 hover:bg-red-700">Delete</AlertDialogAction>
+						<AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+						<AlertDialogAction onClick={handleBulkDelete} className="bg-red-600 hover:bg-red-700">{t("common.delete")}</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>

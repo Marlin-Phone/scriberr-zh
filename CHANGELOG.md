@@ -2,6 +2,17 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [未发布]
+
+### 新增
+- 中文 i18n：`src/lib/i18n.tsx` 提供 `I18nProvider` / `useT()` / 字典，默认 `zh-CN`，可切换 `en`，选择存 `localStorage`（`scriberr-zh.locale`）
+- 顶部新增语言切换（地球图标），日期格式随语言变化
+- 已汉化：登录 / 注册 / 首页列表 / 详情页菜单 / 设置页标签 / 主题与播放器状态
+- 品牌标识换成自有文字标（`中文` 徽标 + `scriberr-zh` 字标），不再使用上游 logo / 字形资源
+
+### 说明
+- 未汉化部分（设置页内部表单、对话框细节、后端返回的错误文案）保持英文，逐批迁移；提 PR 时优先补 `zh-CN` 与 `en` 两份 key
+
 ## [1.3.0] - 2026-12-05
 
 本仓库首个版本：基于 Scriberr `a353078`（上游 main，2026-09-20），版本号接在上游 v1.2.0 之后。

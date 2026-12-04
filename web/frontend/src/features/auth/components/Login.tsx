@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { ScriberrLogo } from "@/components/ScriberrLogo";
 import { useNavigate } from "react-router-dom";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { useT } from "@/lib/i18n";
 import { Loader2, AlertCircle } from "lucide-react";
 
 interface LoginProps {
@@ -12,6 +13,7 @@ interface LoginProps {
 }
 
 export function Login({ onLogin }: LoginProps) {
+	const { t } = useT();
 	const navigate = useNavigate();
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
@@ -40,11 +42,11 @@ export function Login({ onLogin }: LoginProps) {
 				onLogin(data.token);
 			} else {
 				const error = await response.json();
-				setError(error.error || "Login failed");
+				setError(error.error || t("auth.loginFailed"));
 			}
 		} catch (error) {
 			console.error("Login error:", error);
-			setError("Network error. Please try again.");
+			setError(t("auth.networkError"));
 		} finally {
 			setLoading(false);
 		}
@@ -73,10 +75,10 @@ export function Login({ onLogin }: LoginProps) {
 
 						<div className="space-y-2">
 							<h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
-								Welcome back
+								{t("auth.welcomeBack")}
 							</h1>
 							<p className="text-[var(--text-secondary)] text-sm">
-								Sign in to continue to your workspace
+								{t("auth.welcomeSub")}
 							</p>
 						</div>
 					</div>
@@ -101,12 +103,12 @@ export function Login({ onLogin }: LoginProps) {
 									htmlFor="username"
 									className="text-sm font-medium text-[var(--text-primary)]"
 								>
-									Username
+									{t("auth.username")}
 								</Label>
 								<Input
 									id="username"
 									type="text"
-									placeholder="Enter your username"
+									placeholder={t("auth.usernamePlaceholder")}
 									value={username}
 									onChange={(e) => setUsername(e.target.value)}
 									disabled={loading}
@@ -125,12 +127,12 @@ export function Login({ onLogin }: LoginProps) {
 									htmlFor="password"
 									className="text-sm font-medium text-[var(--text-primary)]"
 								>
-									Password
+									{t("auth.password")}
 								</Label>
 								<Input
 									id="password"
 									type="password"
-									placeholder="Enter your password"
+									placeholder={t("auth.passwordPlaceholder")}
 									value={password}
 									onChange={(e) => setPassword(e.target.value)}
 									disabled={loading}
@@ -156,10 +158,10 @@ export function Login({ onLogin }: LoginProps) {
 								{loading ? (
 									<>
 										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
-										Signing in...
+										{t("auth.loggingIn")}
 									</>
 								) : (
-									"Sign In"
+									t("auth.login")
 								)}
 							</Button>
 						</form>
@@ -167,7 +169,7 @@ export function Login({ onLogin }: LoginProps) {
 
 					{/* Footer Note */}
 					<p className="text-center text-xs text-[var(--text-tertiary)]">
-						Secure authentication for your transcription workspace
+						{t("auth.footer")}
 					</p>
 				</div>
 			</div>

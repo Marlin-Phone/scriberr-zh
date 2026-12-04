@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/Header";
+import { useT } from "@/lib/i18n";
 import { ProfileSettings } from "../components/ProfileSettings";
 import { AccountSettings } from "../components/AccountSettings";
 import { APIKeySettings } from "../components/APIKeySettings";
@@ -20,6 +21,7 @@ import { CLISettingsTab } from "../components/CLISettingsTab";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export function Settings() {
+  const { t } = useT();
   const [activeTab, setActiveTab] = useState("transcription");
   const { getAuthHeaders } = useAuth();
   const queryClient = useQueryClient();
@@ -55,10 +57,10 @@ export function Settings() {
       <div className="bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] rounded-[var(--radius-card)] p-2 sm:p-6 mt-8">
         <div className="mb-4 sm:mb-8">
           <h1 className="text-2xl font-display font-bold text-[var(--text-primary)] mb-2">
-            Settings
+            {t("settings.title")}
           </h1>
           <p className="text-[var(--text-secondary)]">
-            Manage your account settings and transcription profiles.
+            {t("settings.subtitle")}
           </p>
         </div>
 
@@ -75,7 +77,7 @@ export function Settings() {
               className="flex items-center justify-center gap-2 h-9 py-1.5 data-[state=active]:bg-[var(--bg-card)] data-[state=active]:shadow-sm data-[state=active]:text-[var(--text-primary)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] font-medium rounded-lg text-xs sm:text-sm transition-all"
             >
               <SettingsIcon className="h-4 w-4" />
-              <span className="hidden sm:inline">Transcription</span>
+              <span className="hidden sm:inline">{t("settings.tab.transcription")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="account"
@@ -83,7 +85,7 @@ export function Settings() {
               className="flex items-center justify-center gap-2 h-9 py-1.5 data-[state=active]:bg-[var(--bg-card)] data-[state=active]:shadow-sm data-[state=active]:text-[var(--text-primary)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] font-medium rounded-lg text-xs sm:text-sm transition-all"
             >
               <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Account</span>
+              <span className="hidden sm:inline">{t("settings.tab.account")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="apikeys"
@@ -91,7 +93,7 @@ export function Settings() {
               className="flex items-center justify-center gap-2 h-9 py-1.5 data-[state=active]:bg-[var(--bg-card)] data-[state=active]:shadow-sm data-[state=active]:text-[var(--text-primary)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] font-medium rounded-lg text-xs sm:text-sm transition-all"
             >
               <Key className="h-4 w-4" />
-              <span className="hidden sm:inline">API Keys</span>
+              <span className="hidden sm:inline">{t("settings.tab.apiKeys")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="llms"
@@ -99,7 +101,7 @@ export function Settings() {
               className="flex items-center justify-center gap-2 h-9 py-1.5 data-[state=active]:bg-[var(--bg-card)] data-[state=active]:shadow-sm data-[state=active]:text-[var(--text-primary)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] font-medium rounded-lg text-xs sm:text-sm transition-all"
             >
               <Bot className="h-4 w-4" />
-              <span className="hidden sm:inline">LLMs</span>
+              <span className="hidden sm:inline">{t("settings.tab.llms")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="summary"
@@ -107,7 +109,7 @@ export function Settings() {
               className="flex items-center justify-center gap-2 h-9 py-1.5 data-[state=active]:bg-[var(--bg-card)] data-[state=active]:shadow-sm data-[state=active]:text-[var(--text-primary)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] font-medium rounded-lg text-xs sm:text-sm transition-all"
             >
               <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Summary</span>
+              <span className="hidden sm:inline">{t("settings.tab.summary")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="cli"
@@ -115,7 +117,7 @@ export function Settings() {
               className="flex items-center justify-center gap-2 h-9 py-1.5 data-[state=active]:bg-[var(--bg-card)] data-[state=active]:shadow-sm data-[state=active]:text-[var(--text-primary)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] font-medium rounded-lg text-xs sm:text-sm transition-all"
             >
               <Terminal className="h-4 w-4" />
-              <span className="hidden sm:inline">CLI Watcher</span>
+              <span className="hidden sm:inline">{t("settings.tab.cliWatcher")}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -144,8 +146,8 @@ export function Settings() {
             <div className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-[var(--radius-card)] p-4 sm:p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 mb-4">
                 <div>
-                  <h3 className="text-lg font-medium text-[var(--text-primary)]">Summarization Templates</h3>
-                  <p className="text-sm text-[var(--text-secondary)] mt-1">Create and manage prompts used to summarize transcripts.</p>
+                  <h3 className="text-lg font-medium text-[var(--text-primary)]">{t("settings.summaryHeading")}</h3>
+                  <p className="text-sm text-[var(--text-secondary)] mt-1">{t("settings.summaryDesc")}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <Button

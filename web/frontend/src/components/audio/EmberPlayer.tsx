@@ -1,4 +1,5 @@
 import { refreshToken } from '@/lib/authHelpers';
+import { useT } from '@/lib/i18n';
 import { withBasePath } from '@/lib/basePath';
 import { useRef, useState, useEffect, forwardRef, useImperativeHandle, useCallback } from "react";
 import { Play, Pause, AlertCircle } from "lucide-react";
@@ -21,6 +22,7 @@ export interface EmberPlayerProps {
 
 export const EmberPlayer = forwardRef<EmberPlayerRef, EmberPlayerProps>(
     ({ src, audioId, className, onTimeUpdate, onPlayStateChange }, ref) => {
+        const { t } = useT();
         const audioRef = useRef<HTMLAudioElement>(null);
         const progressRef = useRef<HTMLDivElement>(null);
 
@@ -217,7 +219,7 @@ export const EmberPlayer = forwardRef<EmberPlayerRef, EmberPlayerProps>(
                                 </span>
                             </span>
                             <span className="text-[10px] text-[var(--text-tertiary)] font-bold uppercase tracking-widest mt-0.5 opacity-80">
-                                {isPlaying ? "Playing" : "Ready"}
+                                {isPlaying ? t("detail.playing") : t("detail.ready")}
                             </span>
                         </div>
                     </div>

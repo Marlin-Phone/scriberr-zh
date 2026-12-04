@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input";
 import { EmberPlayer, type EmberPlayerRef } from "@/components/audio/EmberPlayer";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 // Custom Hooks
 import { useAudioDetail, useUpdateTitle, useTranscript, type TranscriptSegment } from "@/features/transcription/hooks/useAudioDetail";
@@ -32,6 +33,7 @@ interface AudioDetailViewProps {
 export const AudioDetailView = function AudioDetailView({ audioId: propAudioId }: AudioDetailViewProps) {
     const { audioId: paramAudioId } = useParams<{ audioId: string }>();
     const audioId = propAudioId || paramAudioId;
+    const { t, locale } = useT();
     const navigate = useNavigate();
 
     // Refs
@@ -182,7 +184,7 @@ export const AudioDetailView = function AudioDetailView({ audioId: propAudioId }
     }
 
     // Helper to format date "Premium" style
-    const formattedDate = new Date(audioFile.created_at).toLocaleDateString("en-US", {
+    const formattedDate = new Date(audioFile.created_at).toLocaleDateString(locale, {
         month: "short",
         day: "numeric",
         year: "numeric"
@@ -296,7 +298,7 @@ export const AudioDetailView = function AudioDetailView({ audioId: propAudioId }
                                                 )}
                                             >
                                                 <MessageCircle className="h-4 w-4" />
-                                                <span className="hidden sm:inline">Chat</span>
+                                                <span className="hidden sm:inline">{t("detail.chat")}</span>
                                             </Button>
 
                                             <DropdownMenu>
@@ -315,52 +317,52 @@ export const AudioDetailView = function AudioDetailView({ audioId: propAudioId }
                                                     {transcript?.word_segments && transcript.word_segments.length > 0 ? (
                                                         <DropdownMenuItem onClick={() => setTranscriptMode(transcriptMode === 'compact' ? 'expanded' : 'compact')} className="rounded-[8px] cursor-pointer">
                                                             {transcriptMode === 'compact' ? <List className="mr-2 h-4 w-4 opacity-70" /> : <AlignLeft className="mr-2 h-4 w-4 opacity-70" />}
-                                                            {transcriptMode === 'compact' ? 'Timeline View' : 'Compact View'}
+                                                            {transcriptMode === 'compact' ? t("detail.menu.timeline") : t("detail.menu.compact")}
                                                         </DropdownMenuItem>
                                                     ) : (
                                                         <DropdownMenuItem disabled className="rounded-[8px] opacity-50 cursor-not-allowed">
                                                             <List className="mr-2 h-4 w-4 opacity-70" />
-                                                            Timeline View (No timestamps)
+                                                            {t("detail.menu.timelineNoTs")}
                                                         </DropdownMenuItem>
                                                     )}
                                                     <DropdownMenuItem onClick={() => setAutoScrollEnabled(!autoScrollEnabled)} className="rounded-[8px] cursor-pointer">
                                                         <ArrowDownCircle className={cn("mr-2 h-4 w-4 opacity-70", autoScrollEnabled && "text-[var(--brand-solid)]")} />
-                                                        Auto Scroll {autoScrollEnabled ? 'On' : 'Off'}
+                                                        {autoScrollEnabled ? t("detail.menu.autoScrollOn") : t("detail.menu.autoScrollOff")}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem onClick={() => handleSetNotesOpen(!notesOpen)} className="rounded-[8px] cursor-pointer">
                                                         <StickyNote className={cn("mr-2 h-4 w-4 opacity-70", notesOpen && "text-[var(--brand-solid)]")} />
-                                                        Notes
+                                                        {t("detail.menu.notes")}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator className="bg-[var(--border-subtle)] my-1" />
                                                     <DropdownMenuItem onClick={() => handleSetChatOpen(!chatOpen)} className="rounded-[8px] cursor-pointer">
                                                         <MessageCircle className={cn("mr-2 h-4 w-4 opacity-70", chatOpen && "text-[var(--brand-solid)]")} />
-                                                        Chat with Audio
+                                                        {t("detail.menu.chat")}
                                                     </DropdownMenuItem>
                                                     {transcript?.segments?.some((s: TranscriptSegment) => s.speaker) && (
                                                         <DropdownMenuItem onClick={() => setSpeakerRenameOpen(true)} className="rounded-[8px] cursor-pointer">
                                                             <Users className="mr-2 h-4 w-4 opacity-70" />
-                                                            Rename Speakers
+                                                            {t("detail.renameSpeakers")}
                                                         </DropdownMenuItem>
                                                     )}
                                                     <DropdownMenuItem onClick={() => setSummaryDialogOpen(true)} className="rounded-[8px] cursor-pointer text-[var(--brand-solid)] focus:text-[var(--brand-solid)] focus:bg-[var(--brand-light)]">
-                                                        <Bot className="mr-2 h-4 w-4" /> AI Summary
+                                                        <Bot className="mr-2 h-4 w-4" /> {t("detail.menu.summary")}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator className="bg-[var(--border-subtle)] my-1" />
                                                     <DropdownMenuItem onClick={() => transcript && downloadSRT(transcript, audioFile?.title || 'transcript', speakerMappings)} className="rounded-[8px] cursor-pointer">
-                                                        <FileImage className="mr-2 h-4 w-4 opacity-70" /> Download SRT
+                                                        <FileImage className="mr-2 h-4 w-4 opacity-70" /> {t("detail.menu.downloadSrt")}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem onClick={() => { setDownloadFormat('txt'); setDownloadDialogOpen(true); }} className="rounded-[8px] cursor-pointer">
-                                                        <AlignLeft className="mr-2 h-4 w-4 opacity-70" /> Download Text
+                                                        <AlignLeft className="mr-2 h-4 w-4 opacity-70" /> {t("detail.menu.downloadText")}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem onClick={() => { setDownloadFormat('json'); setDownloadDialogOpen(true); }} className="rounded-[8px] cursor-pointer">
-                                                        <FileJson className="mr-2 h-4 w-4 opacity-70" /> Download JSON
+                                                        <FileJson className="mr-2 h-4 w-4 opacity-70" /> {t("detail.menu.downloadJson")}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator className="bg-[var(--border-subtle)] my-1" />
                                                     <DropdownMenuItem onClick={() => setExecutionDialogOpen(true)} className="rounded-[8px] cursor-pointer">
-                                                        <Activity className="mr-2 h-4 w-4 opacity-70" /> Execution Info
+                                                        <Activity className="mr-2 h-4 w-4 opacity-70" /> {t("detail.menu.executionInfo")}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem onClick={() => setLogsDialogOpen(true)} className="rounded-[8px] cursor-pointer">
-                                                        <FileText className="mr-2 h-4 w-4 opacity-70" /> View Logs
+                                                        <FileText className="mr-2 h-4 w-4 opacity-70" /> {t("detail.menu.viewLogs")}
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>

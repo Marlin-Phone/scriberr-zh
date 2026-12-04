@@ -1,8 +1,10 @@
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '../contexts/ThemeContext'
+import { useT } from '@/lib/i18n'
 import { Button } from './ui/button'
 
 export function ThemeSwitcher() {
+  const { t } = useT()
   const { theme, toggleTheme } = useTheme()
 
   return (
@@ -17,7 +19,7 @@ export function ThemeSwitcher() {
       ) : (
         <Sun className="h-4 w-4" />
       )}
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">{t("common.toggleTheme")}</span>
     </Button>
   )
 }

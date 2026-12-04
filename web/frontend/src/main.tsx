@@ -6,6 +6,7 @@ import 'highlight.js/styles/github-dark-dimmed.css'
 import './App.css'
 import App from './App.tsx'
 import { ThemeProvider } from './contexts/ThemeContext'
+import { I18nProvider } from './lib/i18n'
 import { BrowserRouter } from 'react-router-dom'
 import { BASE_PATH } from './lib/basePath'
 import { ProtectedRoute } from './components/ProtectedRoute'
@@ -25,6 +26,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+        <I18nProvider>
         <BrowserRouter basename={BASE_PATH}>
           <TooltipProvider>
             <ToastProvider>
@@ -38,6 +40,7 @@ createRoot(document.getElementById('root')!).render(
             </ToastProvider>
           </TooltipProvider>
         </BrowserRouter>
+        </I18nProvider>
       </ThemeProvider>
     </QueryClientProvider>
   </StrictMode>,
