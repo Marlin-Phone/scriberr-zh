@@ -1,5 +1,6 @@
 <h1 align="center">scriberr-zh</h1>
 <p align="center"><b>Scriberr 的中文增强下游 · 本地自托管的音频转写与说话人分离</b></p>
+<p align="center">[English](docs/en/README.md) | 简体中文</p>
 
 > **衍生声明**
 > 本项目基于 [rishikanthc/Scriberr](https://github.com/rishikanthc/Scriberr)（MIT 许可）。
