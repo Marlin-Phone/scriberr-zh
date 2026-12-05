@@ -99,6 +99,8 @@ RUN groupadd -g 1000 appuser \
 # Copy binary and entrypoint script
 COPY --from=go-builder /out/scriberr /app/scriberr
 COPY --from=go-builder /out/bin/cli /app/bin/cli
+# 逐轮说话人后处理脚本（由 /app/scriberr 以常驻子进程方式拉起）
+COPY tools/speakerize.py /app/tools/speakerize.py
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # Make entrypoint script executable and set up basic permissions

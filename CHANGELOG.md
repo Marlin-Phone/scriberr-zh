@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.5.0] - 2026-12-06
+
+### 新增
+- 自动逐轮分人：`internal/service/speakerize_daemon.go` 在主进程内拉起 `tools/speakerize.py --daemon`（模型常驻、串行、给转写让路、内存护栏）
+- 转写完成后无需人工干预，`segments` 自动按说话人切分成逐句对话
+- `speakerize.py`：新增 `--daemon` / `--poll` / `--min-available-mb` / `--max-duration` / `--retry-failed` / `--backfill-markers`
+- 处理结果写入 `transcript.speakerize=true`，失败写 `speakerize_failed`，避免重复计算与死循环重试
+- 脚本内自动设置 `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`，修复 torch≥2.6 加载 pyannote 权重的 UnpicklingError
+
+### 变更
+- 待处理任务改为**新任务优先**（`created_at DESC`），新录音不用排在历史积压后面
+
 ## [1.4.0] - 2026-12-05
 
 ### 新增

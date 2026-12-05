@@ -37,6 +37,34 @@
 | 中文摘要模板 | 无 | 🚧 路线图 |
 | 中文 ASR 后端 | whisper only | 🚧 路线图 |
 
+## 自动逐轮分人（本项目增强）
+
+上游 whisperx 的分人是「按 30 秒左右的整段贴一个 speaker」，一段里换人看不出来。
+本项目把 `tools/speakerize.py` 作为**常驻后处理**集成进主进程：
+
+- 转写完成（`status=completed`）后自动跑，用词级时间戳把每个词归属到人，再按人切句；
+- 模型只加载一次，串行处理，新任务优先（`created_at DESC`）；
+- 有转写任务在跑时自动让路，内存不足时等待，避免和 whisperx 抢内存；
+- 处理成功写入 `transcript.speakerize=true`，失败写入 `speakerize_failed=<原因>`，不会死循环重试。
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `SPEAKERIZE_AUTO` | `true` | 关闭常驻后处理设为 `false` |
+| `SPEAKERIZE_PYTHON` | 镜像内 pyannote venv | 解释器路径 |
+| `SPEAKERIZE_SCRIPT` | `/app/tools/speakerize.py` | 脚本路径 |
+| `SPEAKERIZE_MODEL` | `pyannote/speaker-diarization-3.1` | 分人模型 |
+| `SPEAKERIZE_POLL` | `20` | 轮询间隔（秒） |
+| `SPEAKERIZE_MIN_AVAILABLE_MB` | `3000` | 内存护栏 |
+| `SPEAKERIZE_MAX_DURATION` | `0` | 单条时长上限（秒，0=不限） |
+
+手册命令（容器内）：
+
+```bash
+python tools/speakerize.py --job <id> --write      # 单条
+python tools/speakerize.py --backfill-markers      # 给已逐轮的旧任务补标记
+python tools/speakerize.py --retry-failed          # 清除失败标记以重试
+```
+
 ## 界面
 
 | 登录 | 列表 | 详情（默认时间轴视图） |

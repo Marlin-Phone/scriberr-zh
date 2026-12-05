@@ -141,6 +141,11 @@ func main() {
 	taskQueue.Start()
 	defer taskQueue.Stop()
 
+	// 自动逐轮分人：常驻后处理，转写一完成就把 segment 按说话人切开
+	daemonCtx, daemonCancel := context.WithCancel(context.Background())
+	defer daemonCancel()
+	service.StartSpeakerizeDaemon(daemonCtx)
+
 	// Initialize multi-track processor
 	multiTrackProcessor := processing.NewMultiTrackProcessor(database.DB, jobRepo)
 
