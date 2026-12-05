@@ -193,6 +193,7 @@ def main():
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--shard", default="", help="k/n 只处理第 k 份（0 起，按 id 哈希）")
     ap.add_argument("--force", action="store_true", help="已分过的人也重做")
+    ap.add_argument("--ids-file", default="", help="从文件读 id 列表（每行一个，支持前缀），用于并行时人工均分")
     a = ap.parse_args()
 
     conn = open_db()
@@ -209,7 +210,11 @@ def main():
         print("已回滚", a.job)
         return
 
-    if a.job:
+    if a.ids_file:
+        with open(a.ids_file, encoding="utf-8") as f:
+            wanted = [ln.strip() for ln in f if ln.strip()]
+        jobs = [j for j in wanted if j]
+    elif a.job:
         jobs = [a.job]
     elif a.all:
         rows = conn.execute(

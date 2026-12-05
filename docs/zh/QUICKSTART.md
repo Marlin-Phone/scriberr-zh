@@ -74,6 +74,17 @@ docker compose up -d
 **转写很慢 / 内存不足**
 CPU 转写 `small` 模型单任务约 1.5-2 GB。建议同时只跑 1-2 个任务，否则容易 OOM。
 
+**容器重启后卡在启动（日志停在 Installing Parakeet dependencies）**
+Scriberr 启动时会为 Parakeet / Sortformer 跑 `uv sync`，它会去拉 NVIDIA NeMo 和数 GB 的 CUDA 包，在代理/网络不稳时直接卡死，整个服务不监听端口。若你只用 WhisperX + pyannote，两个办法：
+
+```yaml
+environment:
+  - UV_OFFLINE: "1"     # 让 uv 快速失败，跳过这两个适配器
+```
+
+并在 `whisperx_models` 对应目录放三个 >1MB 的占位 `.nemo` 文件，跳过模型下载：
+`parakeet-tdt-0.6b-v3.nemo`、`diar_streaming_sortformer_4spk-v2.nemo`、`canary-1b-v2.nemo`。
+
 **中文识别错字多**
 这是 `whisper small` 的已知问题（CER 约 20%）。路线图里的 SenseVoice 适配会显著改善（约 8%）。
 
