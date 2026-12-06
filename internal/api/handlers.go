@@ -72,14 +72,18 @@ func NewHandler(
 	chatRepo repository.ChatRepository,
 	noteRepo repository.NoteRepository,
 	speakerMappingRepo repository.SpeakerMappingRepository,
-	speakerIdentityRepo repository.SpeakerIdentityRepository,
 	refreshTokenRepo repository.RefreshTokenRepository,
 	taskQueue *queue.TaskQueue,
 	unifiedProcessor *transcription.UnifiedJobProcessor,
 	quickTranscription *transcription.QuickTranscriptionService,
 	multiTrackProcessor *processing.MultiTrackProcessor,
 	broadcaster *sse.Broadcaster,
+	speakerIdentityRepo ...repository.SpeakerIdentityRepository,
 ) *Handler {
+	var identityRepo repository.SpeakerIdentityRepository
+	if len(speakerIdentityRepo) > 0 {
+		identityRepo = speakerIdentityRepo[0]
+	}
 	return &Handler{
 		config:              cfg,
 		authService:         authService,
@@ -94,7 +98,7 @@ func NewHandler(
 		chatRepo:            chatRepo,
 		noteRepo:            noteRepo,
 		speakerMappingRepo:  speakerMappingRepo,
-		speakerIdentityRepo: speakerIdentityRepo,
+		speakerIdentityRepo: identityRepo,
 		refreshTokenRepo:    refreshTokenRepo,
 		taskQueue:           taskQueue,
 		unifiedProcessor:    unifiedProcessor,

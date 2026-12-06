@@ -165,13 +165,13 @@ func main() {
 		chatRepo,
 		noteRepo,
 		speakerMappingRepo,
-		speakerIdentityRepo,
 		refreshTokenRepo,
 		taskQueue,
 		unifiedProcessor,
 		quickTranscriptionService,
 		multiTrackProcessor,
 		broadcaster,
+		speakerIdentityRepo,
 	)
 
 	// Set up router
