@@ -52,7 +52,7 @@ func bytesToFloats(b []byte) []float32 {
 // @Tags speakers
 // @Produce json
 // @Success 200 {array} SpeakerIdentityResponse
-// @Router /api/v1/speakers [get]
+// @Router /api/v1/transcription/identities [get]
 func (h *Handler) ListSpeakerIdentities(c *gin.Context) {
 	list, err := h.speakerIdentityRepo.List(c.Request.Context())
 	if err != nil {
@@ -76,7 +76,7 @@ func (h *Handler) ListSpeakerIdentities(c *gin.Context) {
 // @Accept json
 // @Produce json
 // @Success 200 {object} SpeakerIdentityResponse
-// @Router /api/v1/speakers/enroll [post]
+// @Router /api/v1/transcription/identities/enroll [post]
 func (h *Handler) EnrollSpeaker(c *gin.Context) {
 	var req EnrollSpeakerRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -173,7 +173,7 @@ func (h *Handler) EnrollSpeaker(c *gin.Context) {
 // @Summary Delete speaker identity
 // @Tags speakers
 // @Param id path string true "Speaker ID"
-// @Router /api/v1/speakers/{id} [delete]
+// @Router /api/v1/transcription/identities/{id} [delete]
 func (h *Handler) DeleteSpeakerIdentity(c *gin.Context) {
 	id := c.Param("id")
 	if err := h.speakerIdentityRepo.Delete(c.Request.Context(), id); err != nil {

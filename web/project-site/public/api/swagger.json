@@ -1596,68 +1596,6 @@
                 }
             }
         },
-        "/api/v1/speakers": {
-            "get": {
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "speakers"
-                ],
-                "summary": "List speaker identities",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/api.SpeakerIdentityResponse"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/speakers/enroll": {
-            "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "speakers"
-                ],
-                "summary": "Enroll a speaker voiceprint",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/api.SpeakerIdentityResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/speakers/{id}": {
-            "delete": {
-                "tags": [
-                    "speakers"
-                ],
-                "summary": "Delete speaker identity",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Speaker ID",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {}
-            }
-        },
         "/api/v1/summaries": {
             "get": {
                 "security": [
@@ -2076,6 +2014,68 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/transcription/identities": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "speakers"
+                ],
+                "summary": "List speaker identities",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/api.SpeakerIdentityResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/transcription/identities/enroll": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "speakers"
+                ],
+                "summary": "Enroll a speaker voiceprint",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.SpeakerIdentityResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/transcription/identities/{id}": {
+            "delete": {
+                "tags": [
+                    "speakers"
+                ],
+                "summary": "Delete speaker identity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Speaker ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {}
             }
         },
         "/api/v1/transcription/list": {

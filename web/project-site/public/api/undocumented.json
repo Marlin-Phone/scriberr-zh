@@ -422,6 +422,27 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/transcription/identities",
+      "summary": "List speaker identities",
+      "description": "",
+      "tag": "speakers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/transcription/identities/enroll",
+      "summary": "Enroll a speaker voiceprint",
+      "description": "",
+      "tag": "speakers"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/transcription/identities/{id}",
+      "summary": "Delete speaker identity",
+      "description": "",
+      "tag": "speakers"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/transcription/{id}/speakers",
       "summary": "Get speaker mappings for a transcription",
       "description": "Retrieves all custom speaker names for a transcription job",
