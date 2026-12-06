@@ -41,6 +41,8 @@ from collections import Counter
 # 必须在导入 torch 之前设置（常驻模式由 Go 主进程拉起时也生效）
 os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
 
+import numpy as np  # noqa: E402
+
 DB = os.environ.get("SCRIBERR_DB", "/app/data/scriberr.db")
 BACKUP = os.environ.get("SCRIBERR_SPEAKERIZE_BACKUP", "/app/data/temp/speakerized")
 AUDIO_ROOT = os.environ.get("SCRIBERR_AUDIO_ROOT", "/app/data/uploads")
@@ -142,15 +144,23 @@ def process_one(conn, jid, args):
         mark_failed(conn, job["id"], f"duration>{maxdur}s")
         return "skip:超过单次时长上限"
     try:
-        new_tr, err = speakerize(job, args.model)
+        new_tr, err, emb_map = speakerize(job, args.model)
         if err:
             mark_failed(conn, job["id"], err)
             return f"skip:{err}"
         os.makedirs(BACKUP, exist_ok=True)
         with open(os.path.join(BACKUP, f"{job['id']}.md"), "w", encoding="utf-8") as f:
             f.write(markdown(job, new_tr))
+        matched = {}
         if getattr(args, "write", False):
             write_db(conn, job, new_tr)
+            saved = save_embeddings(conn, job["id"], emb_map)
+            matched = match_identities(conn, emb_map)
+            if matched:
+                apply_identity_names(conn, job["id"], matched)
+                # 让导出/摘要也能用到真名
+                new_tr["speaker_names"] = matched
+            print(f"{job['id'][:8]} 声纹 {saved} 个，认出 {len(matched)} 个", flush=True)
         spk = Counter(s["speaker"] for s in new_tr["segments"])
         print(f"{job['id'][:8]} ok {len(new_tr['segments'])} 轮 {dict(spk)}", flush=True)
         return "ok"
@@ -211,6 +221,104 @@ def daemon(args):
     return 0
 
 
+def ensure_voiceprint_tables(conn):
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS job_speaker_embeddings ("
+        "job_id varchar(36) NOT NULL, speaker_label varchar(50) NOT NULL, "
+        "embedding blob, dim integer, created_at datetime, "
+        "PRIMARY KEY (job_id, speaker_label))"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS speaker_identities ("
+        "id varchar(36) PRIMARY KEY, name varchar(100) NOT NULL UNIQUE, "
+        "embedding blob, dim integer, samples integer DEFAULT 1, "
+        "created_at datetime, updated_at datetime)"
+    )
+    conn.commit()
+
+
+def save_embeddings(conn, job_id, emb_map):
+    """把这条录音每个 speaker 的声纹向量存起来，供「命名入库」和「自动认人」用。"""
+    if not emb_map:
+        return 0
+    ensure_voiceprint_tables(conn)
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    n = 0
+    for lab, vec in emb_map.items():
+        try:
+            arr = np.asarray(vec, dtype="float32").reshape(-1)
+        except Exception:
+            continue
+        conn.execute(
+            "INSERT INTO job_speaker_embeddings(job_id, speaker_label, embedding, dim, created_at) "
+            "VALUES(?,?,?,?,?) ON CONFLICT(job_id, speaker_label) DO UPDATE SET "
+            "embedding=excluded.embedding, dim=excluded.dim",
+            (job_id, lab, arr.tobytes(), int(arr.size), now),
+        )
+        n += 1
+    conn.commit()
+    return n
+
+
+def match_identities(conn, emb_map, threshold=None):
+    """把本条的 speaker 和全局声纹库比对，返回 {label: name}。"""
+    if threshold is None:
+        try:
+            threshold = float(os.environ.get("SPEAKER_MATCH_THRESHOLD", "0.72"))
+        except ValueError:
+            threshold = 0.72
+    try:
+        rows = conn.execute("SELECT id, name, embedding, dim FROM speaker_identities").fetchall()
+    except sqlite3.Error:
+        return {}
+    if not rows:
+        return {}
+    known = []
+    for _id, name, blob, dim in rows:
+        if not blob:
+            continue
+        v = np.frombuffer(blob, dtype="<f4")
+        nv = float(np.linalg.norm(v)) or 1.0
+        known.append((name, v, nv))
+    out = {}
+    for lab, vec in emb_map.items():
+        v = np.asarray(vec, dtype="float32").reshape(-1)
+        nv = float(np.linalg.norm(v)) or 1.0
+        best = None
+        for name, kv, knv in known:
+            if kv.size != v.size:
+                continue
+            score = float(np.dot(v, kv) / (nv * knv))
+            if best is None or score > best[0]:
+                best = (score, name)
+        if best and best[0] >= threshold:
+            out[lab] = best[1]
+    return out
+
+
+def apply_identity_names(conn, job_id, names):
+    """命中的说话人写入 speaker_mappings（只填空，不覆盖手工改过的名字）。"""
+    if not names:
+        return 0
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    n = 0
+    for lab, name in names.items():
+        row = conn.execute(
+            "SELECT 1 FROM speaker_mappings WHERE transcription_job_id=? AND original_speaker=?",
+            (job_id, lab),
+        ).fetchone()
+        if row:
+            continue
+        conn.execute(
+            "INSERT INTO speaker_mappings(transcription_job_id, original_speaker, custom_name, created_at, updated_at) "
+            "VALUES(?,?,?,?,?)",
+            (job_id, lab, name, now, now),
+        )
+        n += 1
+    conn.commit()
+    return n
+
+
 def open_db():
     conn = sqlite3.connect(DB, timeout=30)
     conn.execute("PRAGMA busy_timeout=30000")
@@ -256,7 +364,15 @@ def diarize(path, model_name, warm=True):
     pipe = _PIPE[model_name]
     out = pipe(path, min_speakers=2, max_speakers=2)
     ann = getattr(out, "speaker_diarization", out)
-    return [(s.start, s.end, lab) for s, _, lab in ann.itertracks(yield_label=True)]
+    labels = list(ann.labels())
+    vecs = getattr(out, "speaker_embeddings", None)
+    emb_map = {}
+    if vecs is not None:
+        for i, lab in enumerate(labels):
+            if i < len(vecs):
+                emb_map[str(lab)] = vecs[i]
+    turns = [(s.start, s.end, lab) for s, _, lab in ann.itertracks(yield_label=True)]
+    return turns, emb_map
 
 
 def overlap(a, b, c, d):
@@ -305,12 +421,12 @@ def rebuild_segments(words_with_spk):
 def speakerize(job, model_name):
     tr = job["transcript"]
     if not tr:
-        return None, "没有转写文本"
+        return None, "没有转写文本", {}
     words = tr.get("word_segments") or []
     if not words:
-        return None, "没有词级时间戳，无法按人切分"
+        return None, "没有词级时间戳，无法按人切分", {}
 
-    turns = diarize(audio_path_of(job), model_name)
+    turns, emb_map = diarize(audio_path_of(job), model_name)
     if not turns:
         return None, "分人没有返回任何片段"
 
@@ -328,7 +444,7 @@ def speakerize(job, model_name):
     new["speakerize"] = True
     new["speakerize_at"] = iso_now()
     new["speakerize_model"] = model_name
-    return new, None
+    return new, None, emb_map
 
 
 def markdown(job, tr):

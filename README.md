@@ -37,6 +37,14 @@
 | 中文摘要模板 | 无 | 🚧 路线图 |
 | 中文 ASR 后端 | whisper only | 🚧 路线图 |
 
+## 时间轴与声纹库
+
+- **时间轴**：音频库右上角可切换「列表 / 时间轴」，按天分组并统计条数与总时长。
+- **声纹库**：在详情页给某个说话人命名时勾选「存入声纹库」，之后所有录音会自动认出这个人（余弦相似度 ≥ `SPEAKER_MATCH_THRESHOLD`，默认 0.72）。
+  - `GET /api/v1/transcription/identities` 列出已入库的人
+  - `POST /api/v1/transcription/identities/enroll` 用某条录音的说话人入库
+  - `DELETE /api/v1/transcription/identities/{id}` 删除
+
 ## 自动逐轮分人（本项目增强）
 
 上游 whisperx 的分人是「按 30 秒左右的整段贴一个 speaker」，一段里换人看不出来。

@@ -153,6 +153,11 @@ func SetupRoutes(handler *Handler, authService *auth.AuthService) *gin.Engine {
 			transcription.GET("/:id/speakers", handler.GetSpeakerMappings)
 			transcription.POST("/:id/speakers", handler.UpdateSpeakerMappings)
 
+			// Global speaker identities (声纹库)
+			transcription.GET("/identities", handler.ListSpeakerIdentities)
+			transcription.POST("/identities/enroll", handler.EnrollSpeaker)
+			transcription.DELETE("/identities/:id", handler.DeleteSpeakerIdentity)
+
 			// Quick transcription endpoints
 			transcription.POST("/quick", handler.SubmitQuickTranscription)
 			transcription.GET("/quick/:id", handler.GetQuickTranscriptionStatus)

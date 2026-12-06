@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import { Loader2, Users, Save, X } from 'lucide-react';
+import { Loader2, Users, Save, X, Fingerprint } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 import { useAuth } from "@/features/auth/hooks/useAuth";
 // Note: Install framer-motion for enhanced animations
 // import { motion, AnimatePresence } from 'framer-motion';
@@ -31,6 +32,9 @@ const SpeakerRenameDialog: React.FC<SpeakerRenameDialogProps> = ({
   initialSpeakers = [],
 }) => {
   const { getAuthHeaders } = useAuth();
+  const { t } = useT();
+  // 是否把这次命名存入全局声纹库（以后新录音自动认人）
+  const [enrollToLibrary, setEnrollToLibrary] = useState(true);
   const [speakerMappings, setSpeakerMappings] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -121,6 +125,22 @@ const SpeakerRenameDialog: React.FC<SpeakerRenameDialogProps> = ({
 
       const updatedMappings: SpeakerMapping[] = await response.json();
       onSpeakerMappingsUpdate(updatedMappings);
+
+      // 入库：把用户真正命名的说话人存进声纹库
+      if (enrollToLibrary) {
+        for (const [label, name] of Object.entries(speakerMappings)) {
+          if (!name || !name.trim() || name === label) continue;
+          try {
+            await fetch(`/api/v1/transcription/identities/enroll`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+              body: JSON.stringify({ job_id: transcriptionId, speaker_label: label, name: name.trim() }),
+            });
+          } catch (e) {
+            console.warn('enroll speaker failed', label, e);
+          }
+        }
+      }
       onOpenChange(false);
     } catch (err) {
       console.error('Error saving speaker mappings:', err);
@@ -182,6 +202,24 @@ const SpeakerRenameDialog: React.FC<SpeakerRenameDialogProps> = ({
                   </div>
                 ))}
               </div>
+            )}
+
+            {speakers.length > 0 && (
+              <label className="flex items-start gap-2 rounded-lg border border-[var(--border-subtle)] p-3 cursor-pointer hover:bg-[var(--bg-card)] transition-colors">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 accent-[var(--brand-solid)]"
+                  checked={enrollToLibrary}
+                  onChange={(e) => setEnrollToLibrary(e.target.checked)}
+                />
+                <span className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <span className="flex items-center gap-1 font-medium text-[var(--text-primary)]">
+                    <Fingerprint className="h-3.5 w-3.5" />
+                    {t('speaker.saveToLibrary')}
+                  </span>
+                  {t('speaker.saveToLibraryHint')}
+                </span>
+              </label>
             )}
           </div>
         )}

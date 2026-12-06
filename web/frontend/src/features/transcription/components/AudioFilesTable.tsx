@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, memo, useRef } from "react";
+import { useState, useEffect, useMemo, useCallback, memo, useRef, Fragment } from "react";
 import { useT } from "@/lib/i18n";
 import { useInView } from "react-intersection-observer";
 import {
@@ -11,7 +11,9 @@ import {
 	Check,
 	AlertCircle,
 	Clock,
-	X
+	X,
+	CalendarDays,
+	List as ListIcon
 } from "lucide-react";
 import { WandAdvancedIcon } from "@/components/icons/WandAdvancedIcon";
 // Checkbox removed
@@ -39,6 +41,18 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useAudioListInfinite, type AudioFile } from "@/features/transcription/hooks/useAudioFiles";
 import { useTranscriptionEvents } from "@/features/transcription/hooks/useTranscriptionEvents";
+
+const dayKeyOf = (iso: string) => {
+	const d = new Date(iso);
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+const fmtDuration = (seconds: number) => {
+	if (!seconds || seconds <= 0) return "";
+	const h = Math.floor(seconds / 3600);
+	const m = Math.round((seconds % 3600) / 60);
+	return h > 0 ? `${h}h${String(m).padStart(2, "0")}m` : `${m}m`;
+};
 
 const JobStatusMonitor = memo(function JobStatusMonitor({ jobId }: { jobId: string }) {
 	useTranscriptionEvents(jobId);
@@ -70,6 +84,15 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 		{ id: "created_at", desc: true }
 	];
 	const [globalFilter, setGlobalFilter] = useState("");
+	// 视图：列表 / 时间轴（按天分组）
+	const [viewMode, setViewMode] = useState<"list" | "timeline">(() => {
+		const saved = localStorage.getItem("scriberr-zh.view");
+		return saved === "timeline" ? "timeline" : "list";
+	});
+	const changeView = (mode: "list" | "timeline") => {
+		setViewMode(mode);
+		localStorage.setItem("scriberr-zh.view", mode);
+	};
 
 	// Query
 	const {
@@ -98,6 +121,18 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 	const data = useMemo(() => {
 		return infiniteData?.pages.flatMap(page => page.jobs) || [];
 	}, [infiniteData]);
+
+	// 按天分组统计（时间轴视图用）
+	const dayStats = useMemo(() => {
+		const stats: Record<string, { count: number; seconds: number }> = {};
+		for (const f of data) {
+			const k = dayKeyOf(f.created_at);
+			if (!stats[k]) stats[k] = { count: 0, seconds: 0 };
+			stats[k].count += 1;
+			if (typeof f.duration === "number" && f.duration > 0) stats[k].seconds += f.duration;
+		}
+		return stats;
+	}, [data]);
 
 	const loading = queryLoading;
 	// Pagination state no longer needed in same way
@@ -713,6 +748,26 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 					onChange={(value) => setGlobalFilter(String(value))}
 					className="w-full sm:w-80 shadow-sm border-transparent focus:border-[var(--brand-solid)] bg-white dark:bg-zinc-900"
 				/>
+				<div className="flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-white dark:bg-zinc-900 p-1">
+					<Button
+						variant={viewMode === "list" ? "secondary" : "ghost"}
+						size="sm"
+						className="h-8 gap-1.5 rounded-lg"
+						onClick={() => changeView("list")}
+					>
+						<ListIcon className="h-4 w-4" />
+						<span className="hidden sm:inline">{t("dashboard.view.list")}</span>
+					</Button>
+					<Button
+						variant={viewMode === "timeline" ? "secondary" : "ghost"}
+						size="sm"
+						className="h-8 gap-1.5 rounded-lg"
+						onClick={() => changeView("timeline")}
+					>
+						<CalendarDays className="h-4 w-4" />
+						<span className="hidden sm:inline">{t("dashboard.view.timeline")}</span>
+					</Button>
+				</div>
 			</div>
 
 			{/* List Container */}
@@ -734,7 +789,31 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 					</div>
 				) : (
 					<div className="space-y-3">
-						{data.map((file, index) => (
+						{data.map((file, index) => {
+							const prevFile = index > 0 ? data[index - 1] : null;
+							const currentDay = dayKeyOf(file.created_at);
+							const showDay = viewMode === "timeline" && (!prevFile || dayKeyOf(prevFile.created_at) !== currentDay);
+							const stat = dayStats[currentDay];
+							const todayKey = dayKeyOf(new Date().toISOString());
+							const yesterdayKey = dayKeyOf(new Date(Date.now() - 86400000).toISOString());
+							const dayName = currentDay === todayKey
+								? t("dashboard.today")
+								: currentDay === yesterdayKey
+									? t("dashboard.yesterday")
+									: new Date(file.created_at).toLocaleDateString(locale === "zh-CN" ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric" });
+							return (
+							<Fragment key={file.id}>
+							{showDay && (
+								<div className="flex items-center gap-3 pt-5 pb-1 first:pt-0">
+									<span className="text-sm font-medium text-[var(--text-primary)]">{dayName}</span>
+									<span className="text-xs text-[var(--text-tertiary)]">
+										{fmtDuration(stat?.seconds ?? 0)
+											? t("dashboard.daySummary", { count: String(stat?.count ?? 0), duration: fmtDuration(stat?.seconds ?? 0) })
+											: t("dashboard.dayCount", { count: String(stat?.count ?? 0) })}
+									</span>
+									<div className="flex-1 h-px bg-[var(--border-subtle)]" />
+								</div>
+							)}
 							<SwipeableItem
 								key={file.id}
 								onTranscribe={() => handleTranscribeDClick(file.id)}
@@ -856,7 +935,9 @@ export const AudioFilesTable = memo(function AudioFilesTable({
 									</div>
 								</div>
 							</SwipeableItem>
-						))}
+							</Fragment>
+							);
+						})}
 					</div>
 				)}
 			</div>

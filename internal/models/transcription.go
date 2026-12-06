@@ -31,6 +31,9 @@ type TranscriptionJob struct {
 	// WhisperX parameters
 	Parameters WhisperXParams `json:"parameters" gorm:"embedded"`
 
+	// 计算字段：列表接口返回音频总时长（秒），不落库
+	Duration float64 `json:"duration,omitempty" gorm:"-"`
+
 	// Relationships
 	MultiTrackFiles []MultiTrackFile `json:"multi_track_files,omitempty" gorm:"foreignKey:TranscriptionJobID"`
 }

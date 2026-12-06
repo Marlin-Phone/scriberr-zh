@@ -108,6 +108,7 @@ func main() {
 	chatRepo := repository.NewChatRepository(database.DB)
 	noteRepo := repository.NewNoteRepository(database.DB)
 	speakerMappingRepo := repository.NewSpeakerMappingRepository(database.DB)
+	speakerIdentityRepo := repository.NewSpeakerIdentityRepository(database.DB)
 	refreshTokenRepo := repository.NewRefreshTokenRepository(database.DB)
 
 	// Initialize services
@@ -164,6 +165,7 @@ func main() {
 		chatRepo,
 		noteRepo,
 		speakerMappingRepo,
+		speakerIdentityRepo,
 		refreshTokenRepo,
 		taskQueue,
 		unifiedProcessor,

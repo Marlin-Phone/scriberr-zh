@@ -48,6 +48,7 @@ type Handler struct {
 	chatRepo            repository.ChatRepository
 	noteRepo            repository.NoteRepository
 	speakerMappingRepo  repository.SpeakerMappingRepository
+	speakerIdentityRepo repository.SpeakerIdentityRepository
 	refreshTokenRepo    repository.RefreshTokenRepository
 	taskQueue           *queue.TaskQueue
 	unifiedProcessor    *transcription.UnifiedJobProcessor
@@ -71,6 +72,7 @@ func NewHandler(
 	chatRepo repository.ChatRepository,
 	noteRepo repository.NoteRepository,
 	speakerMappingRepo repository.SpeakerMappingRepository,
+	speakerIdentityRepo repository.SpeakerIdentityRepository,
 	refreshTokenRepo repository.RefreshTokenRepository,
 	taskQueue *queue.TaskQueue,
 	unifiedProcessor *transcription.UnifiedJobProcessor,
@@ -92,6 +94,7 @@ func NewHandler(
 		chatRepo:            chatRepo,
 		noteRepo:            noteRepo,
 		speakerMappingRepo:  speakerMappingRepo,
+		speakerIdentityRepo: speakerIdentityRepo,
 		refreshTokenRepo:    refreshTokenRepo,
 		taskQueue:           taskQueue,
 		unifiedProcessor:    unifiedProcessor,
@@ -969,6 +972,11 @@ func (h *Handler) ListTranscriptionJobs(c *gin.Context) {
 		return
 	}
 
+	// 给列表补上音频时长（取 transcript 最后一段的 end），供时间轴按天统计
+	for i := range jobs {
+		jobs[i].Duration = transcriptDurationSeconds(jobs[i].Transcript)
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"jobs": jobs,
 		"pagination": gin.H{
@@ -978,6 +986,25 @@ func (h *Handler) ListTranscriptionJobs(c *gin.Context) {
 			"pages": (total + int64(limit) - 1) / int64(limit),
 		},
 	})
+}
+
+// transcriptDurationSeconds 从转录 JSON 里取音频总时长（秒）
+func transcriptDurationSeconds(raw *string) float64 {
+	if raw == nil || *raw == "" {
+		return 0
+	}
+	var tr struct {
+		Segments []struct {
+			End float64 `json:"end"`
+		} `json:"segments"`
+	}
+	if err := json.Unmarshal([]byte(*raw), &tr); err != nil {
+		return 0
+	}
+	if len(tr.Segments) == 0 {
+		return 0
+	}
+	return tr.Segments[len(tr.Segments)-1].End
 }
 
 // @Summary Get transcription job details

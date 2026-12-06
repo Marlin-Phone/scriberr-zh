@@ -64,6 +64,8 @@ func Initialize(dbPath string) error {
 		&models.TranscriptionJob{},
 		&models.TranscriptionJobExecution{},
 		&models.SpeakerMapping{},
+		&models.SpeakerIdentity{},
+		&models.JobSpeakerEmbedding{},
 		&models.MultiTrackFile{},
 		&models.User{},
 		&models.APIKey{},

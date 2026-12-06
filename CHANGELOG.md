@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.6.0] - 2026-12-06
+
+### 新增
+- **时间轴视图**：首页可在「列表 / 时间轴」之间切换，按天分组显示「今天 / 昨天 / 日期」，每组显示条数与总时长；选择存 `localStorage`（`scriberr-zh.view`）
+- **全局声纹库**：`speaker_identities` 保存名字与声纹向量，`job_speaker_embeddings` 保存每条录音的说话人向量
+- 分人时用 pyannote 输出的 speaker embedding 自动比对声纹库（默认阈值 0.72），命中即写入 `speaker_mappings`，同一个人以后自动认
+- 重命名对话框新增「存入声纹库」勾选，命名即入库；接口 `GET/POST/DELETE /api/v1/transcription/identities*`
+- 列表接口新增 `duration` 字段（取转录最后一段的 end），供时间轴统计
+
+### 说明
+- 旧任务没有声纹向量（本轮之前处理的），需要重新分人才会生成；新录音自动具备
+
 ## [1.5.0] - 2026-12-06
 
 ### 新增
