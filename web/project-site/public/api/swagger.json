@@ -1596,6 +1596,68 @@
                 }
             }
         },
+        "/api/v1/speakers": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "speakers"
+                ],
+                "summary": "List speaker identities",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/api.SpeakerIdentityResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/speakers/enroll": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "speakers"
+                ],
+                "summary": "Enroll a speaker voiceprint",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.SpeakerIdentityResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/speakers/{id}": {
+            "delete": {
+                "tags": [
+                    "speakers"
+                ],
+                "summary": "Delete speaker identity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Speaker ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {}
+            }
+        },
         "/api/v1/summaries": {
             "get": {
                 "security": [
@@ -4267,6 +4329,29 @@
                 }
             }
         },
+        "api.SpeakerIdentityResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "dim": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "samples": {
+                    "type": "integer"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
         "api.SpeakerMappingRequest": {
             "type": "object",
             "required": [
@@ -4618,6 +4703,10 @@
                 },
                 "diarization": {
                     "type": "boolean"
+                },
+                "duration": {
+                    "description": "计算字段：列表接口返回音频总时长（秒），不落库",
+                    "type": "number"
                 },
                 "error_message": {
                     "type": "string"

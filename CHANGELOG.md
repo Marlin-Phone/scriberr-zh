@@ -2,6 +2,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.6.1] - 2026-12-06
+
+### 修复
+- `api.NewHandler` 的声纹仓库参数改为可选，兼容既有测试（CI 恢复绿）
+- 重新生成 `web/project-site/public/api/swagger.json`
+
 ## [1.6.0] - 2026-12-06
 
 ### 新增
