@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 
 export interface SummaryTemplate {
     id: string;
@@ -42,6 +43,7 @@ export function useExistingSummary(audioId: string) {
 
 export function useSummarizer(audioId: string) {
     const { getAuthHeaders } = useAuth();
+    const { t } = useT();
     const queryClient = useQueryClient();
     const [isStreaming, setIsStreaming] = useState(false);
     const [streamContent, setStreamContent] = useState("");
@@ -69,6 +71,12 @@ export function useSummarizer(audioId: string) {
                 }),
             });
 
+            if (!res.ok) {
+                const failure = await res.json().catch(() => null);
+                throw new Error(failure?.code === 'summary_model_required'
+                    ? t("summary.modelRequired")
+                    : failure?.error || 'Failed to start summary stream.');
+            }
             if (!res.body) {
                 throw new Error('Failed to start summary stream.');
             }

@@ -78,6 +78,7 @@ func Initialize(dbPath string) error {
 		&models.Summary{},
 		&models.Note{},
 		&models.RefreshToken{},
+		&dataMigration{},
 	); err != nil {
 		return fmt.Errorf("failed to auto migrate: %v", err)
 	}
@@ -101,6 +102,10 @@ func Initialize(dbPath string) error {
 	// Add unique constraint for speaker mappings (transcription_job_id + original_speaker)
 	if err := DB.Exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_speaker_mappings_unique ON speaker_mappings(transcription_job_id, original_speaker)").Error; err != nil {
 		return fmt.Errorf("failed to create unique constraint for speaker mappings: %v", err)
+	}
+
+	if err := seedSummaryTemplates(DB); err != nil {
+		return fmt.Errorf("failed to seed summary templates: %w", err)
 	}
 
 	return nil

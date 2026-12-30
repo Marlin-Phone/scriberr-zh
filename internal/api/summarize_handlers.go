@@ -16,10 +16,35 @@ import (
 )
 
 type SummarizeRequest struct {
-	Model           string  `json:"model" binding:"required"`
+	Model           string  `json:"model" binding:"required_without=TemplateID"` // Defaults to the current summary model for templates.
 	Content         string  `json:"content" binding:"required"`
 	TranscriptionID string  `json:"transcription_id" binding:"required"`
 	TemplateID      *string `json:"template_id,omitempty"`
+}
+
+func (h *Handler) bindSummarizeRequest(c *gin.Context, req *SummarizeRequest) bool {
+	if err := c.ShouldBindJSON(req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return false
+	}
+	if req.Model != "" {
+		return true
+	}
+	if req.TemplateID == nil || strings.TrimSpace(*req.TemplateID) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Model or template ID required"})
+		return false
+	}
+	settings, err := h.summaryRepo.GetSettings(c.Request.Context())
+	if err != nil && err != gorm.ErrRecordNotFound {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load summary settings"})
+		return false
+	}
+	if settings == nil || strings.TrimSpace(settings.DefaultModel) == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"code": "summary_model_required", "error": "No default summary model configured"})
+		return false
+	}
+	req.Model = settings.DefaultModel
+	return true
 }
 
 // Summarize streams LLM output for a given content prompt
@@ -37,8 +62,7 @@ type SummarizeRequest struct {
 // @Router /api/v1/summarize [post]
 func (h *Handler) Summarize(c *gin.Context) {
 	var req SummarizeRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	if !h.bindSummarizeRequest(c, &req) {
 		return
 	}
 

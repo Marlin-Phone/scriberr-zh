@@ -21,6 +21,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { useT } from "@/lib/i18n";
 import { useState, useEffect } from "react";
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
@@ -60,6 +61,7 @@ interface SummaryDialogProps {
 
 export function SummaryDialog({ audioId, isOpen, onClose, llmReady }: SummaryDialogProps) {
     const { toast } = useToast();
+    const { t } = useT();
     const { data: templates = [], isLoading: templatesLoading } = useSummaryTemplates();
     const { data: existingSummary, isLoading: summaryLoading } = useExistingSummary(audioId);
     const { data: transcript } = useTranscript(audioId, true);
@@ -334,7 +336,7 @@ export function SummaryDialog({ audioId, isOpen, onClose, llmReady }: SummaryDia
                             <p className="text-xs text-[var(--text-tertiary)] pl-1">No templates found. Go to Settings → Summary to create one.</p>
                         )}
                         {selectedTemplate && !selectedTemplate.model && (
-                            <p className="text-xs text-[var(--error)] pl-1">Selected template has no model configured.</p>
+                            <p className="text-xs text-[var(--text-tertiary)] pl-1">{t("summary.useDefaultModel")}</p>
                         )}
                     </div>
                 </div>
@@ -348,7 +350,7 @@ export function SummaryDialog({ audioId, isOpen, onClose, llmReady }: SummaryDia
                         Cancel
                     </Button>
                     <Button
-                        disabled={!selectedTemplateId || !selectedTemplate?.model || !llmReady}
+                        disabled={!selectedTemplate || !llmReady}
                         onClick={handleStartSummary}
                         className="h-11 px-6 bg-gradient-to-br from-[#FFAB40] to-[#FF3D00] text-white hover:scale-[1.02] active:scale-[0.98] transition-transform shadow-md disabled:opacity-50 disabled:cursor-not-allowed rounded-full w-full sm:w-auto"
                     >
