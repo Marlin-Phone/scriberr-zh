@@ -19,6 +19,8 @@ const zhCN: Record<string, string> = {
 	"common.loading": "加载中…",
 	"common.copy": "复制",
 	"common.language": "语言",
+	"summary.useDefaultModel": "此模板使用当前默认摘要模型。",
+	"summary.modelRequired": "尚未设置默认摘要模型，请在设置中编辑此模板并选择模型。",
 
 	"header.addAudio": "添加音频",
 	"header.quickTranscribe": "快速转写",
@@ -172,6 +174,8 @@ const en: Record<string, string> = {
 	"common.loading": "Loading…",
 	"common.copy": "Copy",
 	"common.language": "Language",
+	"summary.useDefaultModel": "This template uses the current default summary model.",
+	"summary.modelRequired": "No default summary model is set. Edit this template in Settings and choose a model.",
 
 	"header.addAudio": "Add audio",
 	"header.quickTranscribe": "Quick Transcribe",

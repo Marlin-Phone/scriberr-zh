@@ -4399,7 +4399,6 @@
             "type": "object",
             "required": [
                 "content",
-                "model",
                 "transcription_id"
             ],
             "properties": {
@@ -4407,6 +4406,7 @@
                     "type": "string"
                 },
                 "model": {
+                    "description": "Defaults to the current summary model for templates.",
                     "type": "string"
                 },
                 "template_id": {
